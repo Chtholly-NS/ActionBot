@@ -98,7 +98,7 @@ case ${1:-} in
     compiler_version=$("$CC" --version)
     printf 'compiler=%s version=%s\n' "$CC" "${compiler_version%%$'\n'*}"
     phase=compile
-    go build -v -p 2 -ldflags "${2:--w -s} -linkmode external -extldflags '-static'" -o build/x-ui main.go
+    go build -v -p 2 -ldflags "${2:--w -s} -linkmode external -extldflags '-static'" -o build/x-ui .
     file build/x-ui
     phase=elf-check
     program_headers=$(readelf -l build/x-ui)
