@@ -152,7 +152,7 @@ def configure(root):
         "Go source COPY",
     )
     docker = replace_once(
-        docker, 'RUN go build -ldflags "-w -s" -o build/x-ui main.go',
+        docker, 'RUN go build -ldflags "-w -s" -o build/x-ui .',
         "RUN --mount=type=cache,id=3x-ui-go-${TARGETARCH}-${TARGETVARIANT},target=/root/.cache/go-build,sharing=locked \\\n"
         '    /usr/local/bin/3x-ui-cross-build build "-w -s"',
         "native Go cross-compilation",
