@@ -22,7 +22,7 @@ env:
   repo_url: https://github.com/MHSanaei/3x-ui.git
   repo_release: latest
   docker-repo: ghcr.io/chtholly-ns/3x-ui
-  platforms: linux/386,linux/amd64,linux/arm64/v8,linux/arm/v7,linux/arm/v6
+  platforms: linux/amd64
   # Count individual vX.Y.Z/X.Y.Z tags; latest is retained separately.
   keep_version_tags: '10'
 
@@ -134,12 +134,6 @@ jobs:
             org.opencontainers.image.created=${{ steps.source.outputs.created }}
             org.opencontainers.image.url=https://github.com/MHSanaei/3x-ui/commit/${{ steps.source.outputs.sha }}
 
-      - name: Set up QEMU
-        uses: docker/setup-qemu-action@v4.4.0
-        with:
-          platforms: amd64,arm64,arm,386
-          # Pull the small binfmt image directly instead of restoring its archive.
-          cache-image: false
 
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v4.4.1
@@ -216,7 +210,7 @@ jobs:
             '{repository:$repository,digest:$digest,source_sha:$source_sha,source_ref:$source_ref,version:$version,source_date:$source_date,created:$created}' \
             > artifacts/source.json
           docker buildx imagetools inspect --raw "${IMAGE_REPO}@${IMAGE_DIGEST}" > artifacts/manifest.json
-          for target in 386 amd64 arm64 armv7 armv6; do
+          for target in amd64; do
             arch=$target
             variant=''
             binary_arch=$target
@@ -312,11 +306,7 @@ jobs:
             Offline image tag: `${{ env.docker-repo }}:${{ steps.source.outputs.version }}-ARCH`
             Verify downloads with `sha256sum -c SHA256SUMS`.
           files: |
-            artifacts/3x-ui-386-${{ steps.source.outputs.version }}.tar.gz
             artifacts/3x-ui-amd64-${{ steps.source.outputs.version }}.tar.gz
-            artifacts/3x-ui-arm64-${{ steps.source.outputs.version }}.tar.gz
-            artifacts/3x-ui-armv7-${{ steps.source.outputs.version }}.tar.gz
-            artifacts/3x-ui-armv6-${{ steps.source.outputs.version }}.tar.gz
             artifacts/build-metadata.json
             artifacts/source.json
             artifacts/manifest.json
